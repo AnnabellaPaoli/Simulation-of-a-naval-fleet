@@ -31,14 +31,54 @@ typedef struct {
     double peso_actual_a_bordo;
 } Ferry;
 //Funciones
-void LeerArchivo();//Esta fucion se encarga de leer el archivo y verificar que no este vacio
+void LeerArchivo(FILE *fp, int vec[]);//Esta fucion se encarga de leer el archivo y verificar que no este vacio, line 49
+
+Vehiculo vehiculos_totales[1000];
 int main(){
     FILE *fp=fopen("proy1.in","r");
+    int orden[3];
+    Ferry ferries[3];
     if(fp==NULL){
         perror("No se ha encontrado el archivo de entrada en la raiz del programa, si deseas continuar:\n1.Copia el Archivo de entrada 'proy1.in'\n2.Abre la carpeta donde tienes el programa\n3.Pega tu archivo\n4.Ejecuta tu programa\n\nCualquier duda contacta a servicio tecnico al siguiente correo: annabellapaoli@gmail.com\n");
         return 1;
     }
-    LeerArchivo(fp);
+    LeerArchivo(fp,orden);
 
     return 0;
+}
+void LeerArchivo(FILE *fp,int vec[]){
+    // 1. Movemos el puntero al final para ver el tamaño
+    fseek(fp, 0, SEEK_END);
+    long tamano = ftell(fp);
+
+    // 2. Si el tamaño es 0, informar y salir
+    if (tamano == 0) {
+        printf("Error: El archivo 'proy1.in' está vacío.\n");
+        return; // Salimos de la función sin procesar nada
+    }
+
+    // 3. Regresar el puntero al inicio para poder leer los datos
+    rewind(fp); 
+    Vehiculo temp[1000];
+    int codigo,j=0;
+    while(!feof(fp)){
+        //leer orden
+        for(int i=0;i<3;i++){
+            if (fscanf(fp, "%i", &vec[i]) != 1) break;
+        }
+        fscanf(fp,"%i",&codigo);
+        temp[j].tipo=codigo/100;
+        temp[j].procedencia=(codigo/10)%10;
+        temp[j].lleva_pasajeros=codigo%10;
+        fscanf(fp,"%i",&temp[j].num_adultos);
+        fscanf(fp,"%i",&temp[j].num_tercera_edad);
+        fscanf(fp,"%i",&temp[j].tipo_pasaje_adulto);
+        fscanf(fp,"%i",&temp[j].tipo_pasaje_tercera);
+        fscanf(fp,"%i",&temp[j].peso_kg);
+        fscanf(fp,"%i",&temp[j].hora_llegada);
+        fscanf(fp,"%s",&temp[j].placa);
+        fscanf(fp,"%i",&temp[j].preferencia_ferry);
+        j++;
+    }
+    printf("Se ha llenado corrrectamente");
 }
