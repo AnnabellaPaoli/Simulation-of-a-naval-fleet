@@ -30,10 +30,19 @@ typedef struct {
     int cant_pasajeros_a_bordo;
     double peso_actual_a_bordo;
 } Ferry;
+//Con esta estructura nos encargamos de gestionar el ingreso de carros a los ferrys
+typedef struct {
+    Vehiculo nodos[200]; // Un tamaño suficiente para un día
+    int frente;
+    int final;
+    int cantidad;
+} Cola;
+
 //Funciones
 void LeerArchivo(FILE *fp, int vec[]);//Esta fucion se encarga de leer el archivo y verificar que no este vacio, line 49
+int militar_a_minutos(int hora_militar);
+int minutos_a_militar(int minutos_totales);
 
-Vehiculo vehiculos_totales[1000];
 int main(){
     FILE *fp=fopen("proy1.in","r");
     int orden[3];
@@ -81,4 +90,21 @@ void LeerArchivo(FILE *fp,int vec[]){
         j++;
     }
     printf("Se ha llenado corrrectamente");
+}
+
+int militar_a_minutos(int hora_militar){
+    int horas = hora_militar / 100;    // División entera: 830 / 100 = 8
+    int mins = hora_militar % 100;     // Módulo: 830 % 100 = 30
+    return (horas * 60) + mins;
+}
+
+int minutos_a_militar(int minutos_totales){
+    // Si la simulación pasa de medianoche (1440 mins), ajustamos
+    // Aunque el enunciado dice "durante un día", es bueno prevenir.
+    minutos_totales = minutos_totales % 1440; 
+    
+    int horas = minutos_totales / 60;
+    int mins = minutos_totales % 60;
+    
+    return (horas * 100) + mins;
 }
