@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdbool.h>
 //Estructuras Base
 typedef struct {
     char placa[10];
@@ -40,8 +41,14 @@ typedef struct {
 
 //Funciones
 void LeerArchivo(FILE *fp, int vec[]);//Esta fucion se encarga de leer el archivo y verificar que no este vacio, line 49
-int militar_a_minutos(int hora_militar);
-int minutos_a_militar(int minutos_totales);
+int militar_a_minutos(int hora_militar);//Se encarga de convertir una hora militar a minutos, line 105
+int minutos_a_militar(int minutos_totales);//Convierte la hora natural a militar, line 108
+
+void inicializar(Cola *c);
+void encolar(Cola *c,Vehiculo v);// line 125
+Vehiculo desencolar(Cola *c);//line 139
+bool Es_vacia(Cola *c);//Verifica si la cola esta vacia, line 155
+
 
 int main(){
     FILE *fp=fopen("proy1.in","r");
@@ -107,4 +114,48 @@ int minutos_a_militar(int minutos_totales){
     int mins = minutos_totales % 60;
     
     return (horas * 100) + mins;
+}
+void inicializar(Cola *c){
+    c->cantidad=0;
+    c->final=0;
+    c->frente=0;
+    
+}
+
+void encolar(Cola *c, Vehiculo v) {
+    //Verificar si hay espacio
+    if (c->cantidad >= 200) { 
+        printf("Error: Cola llena\n");
+        return;
+    }
+    c->nodos[c->final] = v;
+    c->final++; 
+    //Si llegamos al final del arreglo, volvemos al principio (0)
+    if (c->final == 200) {
+        c->final = 0;
+    }
+    c->cantidad++;
+}
+Vehiculo desencolar(Cola *c) {
+    //Verificar si hay algo que sacar
+    Vehiculo v_vacio; // Un struct vacío por si hay error
+    if (c->cantidad == 0) {
+        return v_vacio; 
+    }
+    //Copiar el vehículo que está al frente para devolverlo
+    Vehiculo v_salida = c->nodos[c->frente];
+    //Mover el índice frente "virtualmente eliminamos el carro"
+    c->frente++;
+    if (c->frente == 200) {
+        c->frente = 0;
+    }
+    c->cantidad--;
+    return v_salida;
+}
+bool Es_vacia(Cola *c){
+    bool Vacio=false;
+    if(c->cantidad==0){
+        Vacio=true;
+    }
+    return Vacio;
 }
